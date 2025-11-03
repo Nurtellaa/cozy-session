@@ -1,1 +1,121 @@
-<p>product-list works!</p>
+<section class="mx-auto max-w-7xl px-4 py-6">
+  <!-- Header + Filters -->
+  <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Products</h1>
+      <p class="text-sm text-gray-500">Browse our catalog and refine with filters.</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+      <!-- Text filter -->
+      <input
+        type="text"
+        class="w-full rounded-xl border px-3 py-2 outline-none focus:ring"
+        placeholder="Search by name, description, brand..."
+        [ngModel]="text()"
+        (ngModelChange)="text.set($event); page.set(1)"
+      />
+
+      <!-- Category selector -->
+      <select
+        class="w-full rounded-xl border px-3 py-2 sm:w-56"
+        [ngModel]="category()"
+        (ngModelChange)="category.set($event); page.set(1)"
+      >
+        <option value="">All categories</option>
+        <option *ngFor="let c of categories()" [value]="c">{{ c }}</option>
+      </select>
+
+      <!-- Clear -->
+      <button
+        type="button"
+        class="rounded-xl border px-3 py-2 text-sm"
+        (click)="clearFilters()"
+        [disabled]="!text() && !category()"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="totalItems() === 0" class="rounded-2xl border bg-white p-8 text-center text-gray-600">
+    No products found. Try adjusting your filters.
+  </div>
+
+  <!-- Grid -->
+  <div *ngIf="totalItems() > 0" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <article
+      *ngFor="let p of paged(); trackBy: trackById"
+      class="group rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow"
+    >
+      <a [routerLink]="['/products', p.id]" class="block overflow-hidden rounded-xl">
+        <img
+          [src]="p.imageUrl"
+          [alt]="p.name"
+          class="h-48 w-full object-cover transition group-hover:scale-105"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+
+      <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+        <a [routerLink]="['/products', p.id]" class="font-medium hover:underline">
+          {{ p.name }}
+        </a>
+        <span class="rounded-full bg-gray-100 px-2 py-1 text-xs" *ngIf="p.category">{{ p.category }}</span>
+      </div>
+
+      <p class="mt-0.5 text-xs text-gray-500" *ngIf="p.brand">{{ p.brand }}</p>
+
+      <p class="mt-1 text-sm text-gray-600">
+        {{ p.description }}
+      </p>
+
+      <div class="mt-3 flex items-center justify-between">
+        <div class="text-lg font-semibold">€{{ p.price | number:'1.2-2' }}</div>
+        <div aria-label="rating" class="text-sm">
+          <span class="align-middle">★</span>
+          <span class="align-middle">{{ p.rating | number:'1.1-1' }}</span>
+          <span class="align-middle text-gray-500" *ngIf="p.ratingCount">({{ p.ratingCount }})</span>
+        </div>
+      </div>
+
+      <!-- Stock badge -->
+      <div class="mt-2">
+        <span
+          class="rounded-lg px-2 py-1 text-xs"
+          [class.bg-green-100]="p.stock > 0"
+          [class.text-green-700]="p.stock > 0"
+          [class.bg-red-100]="p.stock === 0"
+          [class.text-red-700]="p.stock === 0"
+        >
+          {{ p.stock > 0 ? (p.stock + ' in stock') : 'Out of stock' }}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="mt-4 w-full rounded-xl bg-black px-4 py-2 text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+        (click)="onAddToCart(p)"
+        [disabled]="p.stock === 0"
+      >
+        Add to cart
+      </button>
+    </article>
+  </div>
+
+  <!-- Pagination controls -->
+  <div *ngIf="totalItems() > 0" class="mx-auto mt-6 flex max-w-7xl items-center justify-center gap-2 px-4">
+    <button class="rounded-xl border px-3 py-2 disabled:opacity-50" (click)="prevPage()" [disabled]="page() === 1">
+      Previous
+    </button>
+    <span class="px-2 text-sm">
+      Page {{ page() }} of {{ totalPages() }} — {{ totalItems() }} items
+    </span>
+    <button class="rounded-xl border px-3 py-2 disabled:opacity-50" (click)="nextPage()" [disabled]="page() === totalPages()">
+      Next
+    </button>
+  </div>
+</section>
