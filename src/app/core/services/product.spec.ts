@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ProductService } from './product';
+import { ProductService } from './product.service';
 import { ApiService } from './api.service';
 import { HttpClient } from '@angular/common/http';
 import { Product } from '../models/product';

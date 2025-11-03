@@ -1,8 +1,8 @@
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   price: number;          // in base currency
-  image: string;          // URL or relative path
+  imageUrl: string;          // URL or relative path
   description: string;
   stock: number;          // available units
   rating: number;         // 0..5 (avg)
