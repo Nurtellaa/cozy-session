@@ -1,1 +1,37 @@
 @import "tailwindcss";
+
+/* Base tweaks */
+@layer base {
+  html, body {
+    @apply h-full;
+  }
+  body {
+    @apply antialiased text-gray-900;
+  }
+  h1 { 
+    @apply text-3xl font-semibold tracking-tight; 
+  }
+  h2 { 
+    @apply text-2xl font-semibold tracking-tight; 
+  }
+  h3 { 
+    @apply text-xl font-semibold; 
+  }
+  p { 
+    @apply leading-relaxed; 
+  }
+}
+
+/* Utilidades opcionales de contenedor consistente */
+@layer components {
+  .container-custom {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Utilidades personalizadas */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
