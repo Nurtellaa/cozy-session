@@ -8,7 +8,7 @@ interface LoginResponse { access: string; refresh: string; }
 export class AuthService {
   private api = inject(ApiService);
 
-  login(payload: { email: string; password: string }) {
+  login(payload: { username: string; password: string }) {
     return this.api.post<LoginResponse>('auth/login/', payload).pipe(
       tap(res => {
         localStorage.setItem('accessToken', res.access);

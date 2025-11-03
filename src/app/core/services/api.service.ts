@@ -1,21 +1,36 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  private base = environment.apiUrl;
+  private readonly baseUrl = environment.apiBaseUrl?.replace(/\/+$/, '') ?? '';
 
-  private headers() {
-    return new HttpHeaders({ 'Content-Type': 'application/json' });
+  get<T>(path: string, params?: Record<string, any>): Observable<T> {
+    const url = `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
+    return this.http.get<T>(url, { params }).pipe(catchError(this.handleError));
   }
 
-  get<T>(endpoint: string) {
-    return this.http.get<T>(`${this.base}/${endpoint}`, { headers: this.headers() });
+  post<T>(path: string, body?: unknown): Observable<T> {
+    const url = `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
+    return this.http.post<T>(url, body).pipe(catchError(this.handleError));
   }
 
-  post<T>(endpoint: string, body: unknown) {
-    return this.http.post<T>(`${this.base}/${endpoint}`, body, { headers: this.headers() });
+  put<T>(path: string, body?: unknown): Observable<T> {
+    const url = `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
+    return this.http.put<T>(url, body).pipe(catchError(this.handleError));
+  }
+
+  delete<T>(path: string): Observable<T> {
+    const url = `${this.baseUrl}/${path.replace(/^\/+/, '')}`;
+    return this.http.delete<T>(url).pipe(catchError(this.handleError));
+  }
+
+  private handleError(error: HttpErrorResponse) {
+    const status = error.status;
+    const message = (error.error && (error.error.message || error.error.detail)) || error.message || 'Unknown error';
+    return throwError(() => ({ status, message }));
   }
 }
