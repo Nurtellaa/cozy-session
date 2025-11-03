@@ -11,5 +11,6 @@ export interface Product {
   brand?: string;
   createdAt?: string;     // ISO date
   updatedAt?: string;     // ISO date
+  images?: string[];     // additional image URLs
   // Extend as needed: tags, discount, variants, etc.
 }

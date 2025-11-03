@@ -1,8 +1,16 @@
 import { Injectable, signal } from '@angular/core';
+import { Observable, of, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { Product } from '../models/product';
 
+/**
+ * In-memory ProductService for front-end development.
+ * Exposes list(), getById() and getRelated() as Observables to match UI components.
+ */
 @Injectable({ providedIn: 'root' })
 export class ProductService {
+
+  // Seed data
   private readonly _products = signal<Product[]>([
     {
       id: 'p-001',
@@ -76,7 +84,92 @@ export class ProductService {
     }
   ]);
 
+  /** Public readonly signal if you need it somewhere else */
   products = this._products.asReadonly();
-  static products: any;
+
+  /** Legacy helper if you used it elsewhere */
   getAll(): Product[] { return this._products(); }
+
+  /**
+   * List products with optional filters/pagination.
+   * Returns { items, total, page, pageSize } to be flexible with grids.
+   */
+  list(params?: {
+    page?: number;
+    pageSize?: number;
+    query?: string;
+    category?: string;
+    brand?: string;
+  }): Observable<{ items: Product[]; total: number; page: number; pageSize: number }> {
+    const { page = 1, pageSize = 20, query, category, brand } = params || {};
+    const all = this._products();
+
+    // Basic filtering
+    let filtered = all;
+    if (query && query.trim()) {
+      const q = query.trim().toLowerCase();
+      filtered = filtered.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        (p.brand?.toLowerCase().includes(q) ?? false) ||
+        (p.category?.toLowerCase().includes(q) ?? false)
+      );
+    }
+    if (category) filtered = filtered.filter(p => p.category === category);
+    if (brand) filtered = filtered.filter(p => p.brand === brand);
+
+    // Pagination
+    const start = (page - 1) * pageSize;
+    const items = filtered.slice(start, start + pageSize);
+
+    return of({ items, total: filtered.length, page, pageSize });
+  }
+
+  /**
+   * Get a product by id.
+   */
+  getById(id: string): Observable<Product> {
+    const item = this._products().find(p => p.id === id);
+    return item ? of(item) : throwError(() => new Error('Product not found'));
+  }
+
+  /**
+   * Related products by category or brand (excluding the same id).
+   * Limit defaults to 8.
+   */
+  getRelated(id: string, limit = 8): Observable<Product[]> {
+    const all = this._products();
+    const current = all.find(p => p.id === id);
+    if (!current) return of([]);
+
+    const related = all
+      .filter(p =>
+        p.id !== id &&
+        ((current.category && p.category === current.category) ||
+         (current.brand && p.brand === current.brand))
+      )
+      .slice(0, limit);
+
+    // If none by cat/brand, fall back to “most popular” (rating)
+    const fallback = related.length ? related : all.filter(p => p.id !== id).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, limit);
+
+    return of(fallback);
+  }
+
+  // --- (Optional) mutators you might want later for demos ---
+
+  add(product: Product): Observable<Product> {
+    this._products.update(arr => [product, ...arr]);
+    return of(product);
+  }
+
+  update(product: Product): Observable<Product> {
+    this._products.update(arr => arr.map(p => p.id === product.id ? product : p));
+    return of(product);
+  }
+
+  remove(id: string): Observable<void> {
+    this._products.update(arr => arr.filter(p => p.id !== id));
+    return of(void 0);
+  }
 }
