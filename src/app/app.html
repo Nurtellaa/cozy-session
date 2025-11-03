@@ -1,7 +1,7 @@
-<app-header></app-header>
-
-<main class="container mx-auto p-4">
-  <router-outlet></router-outlet>
-</main>
-
-<app-footer></app-footer>
+<div class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+  <app-header class="sticky top-0 z-40 border-b bg-white/80 backdrop-blur" />
+  <main class="container mx-auto flex-1 px-4 sm:px-6 lg:px-8 py-6">
+    <router-outlet />
+  </main>
+  <app-footer class="border-t bg-white" />
+</div>
